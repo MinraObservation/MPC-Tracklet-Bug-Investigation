@@ -92,3 +92,25 @@ On 2 October 2006, [Sar0425 and 1026c0](initial-ai-audit-before-human-verificati
 [Run 6425 field 338](initial-ai-audit-before-human-verification/frame_checks.log) places a source within 0.15″ of the reflected coordinates in r and i. These checks use header astrometry. The timestamps and original submission history need human review before calling this a duplicate.
 
 **Replay.** In a separate directory I expanded the two compressed extracts, verified cached inputs including 14 images, and regenerated five logs, two CSVs and two plots byte for byte. This tests the cached data path. Fresh archive downloads remain untested. [Replay instructions](initial-ai-audit-before-human-verification/README.md#replay).
+
+## 6. Identify the sky footprint without the FITS sky transform
+
+**Why.** Section 3 started from the header solution. A shared coordinate mistake could bias that check. Can the pattern of background stars alone distinguish the two candidate fields and the direction of increasing RA?
+
+**Expectation.** One Gaia field should match many unused stars in one orientation. If the frames were swapped, the opposite field should win. If the east direction were reversed, the negative east sign should win.
+
+**Method.** [orientation.py](initial-ai-audit-before-human-verification/orientation.py) reads pixel intensities, without using sky header keywords, asTrans or ITF rows. The two preselected Gaia queries are centered at 357.3953° (f5) and 2.6047° (pg). I tried all eight axis permutations and signs at 0.396″ per pixel. For each, I estimated translation by clustering offsets between the 250 brightest smoothed peaks and alternating Gaia rows after magnitude and finite-value cuts. I counted distinct peaks within 1.5 pixels of the other rows. Scores count matches, not the total stars in a catalog.
+
+| Field | Band | Western check matches | Eastern check matches |
+|---|---|---:|---:|
+| 409 | r | 25 | 0 |
+| 409 | i | 25 | 0 |
+| 409 | g | 25 | 0 |
+| 444 | r | 0 | 19 |
+| 444 | g | 0 | 22 |
+
+**Finding.** In every frame the winning orientation places east along increasing pixel row and north along increasing column. All seven other orientations had zero check matches. [Full scores](initial-ai-audit-before-human-verification/orientation.log) list training and check matches followed by axis swap, east sign and north sign. The same stars can recur across bands. This is a choice between two known regions at a fixed scale, not an unrestricted sky search.
+
+**Interpretation.** The observed star pattern places field 409 west of zero, while the first ITF row for 0d0c11 places it east. Normal wrapping of −2.604708° gives 357.395292°, whereas +2.604708° is a different direction. A display reversal or a sign error in our header conversion cannot account for the star-pattern result. Association of the moving source with the ID still depends on timing and position.
+
+**Open questions.** Compare original submitted rows with archived ingestion and export records to locate the earliest sign change. Independently sample more images on both sides. This audit did not reproduce the parent’s full detector-transform, catalog or orbital-linkage analyses. It does not establish the exact affected count or assign responsibility.

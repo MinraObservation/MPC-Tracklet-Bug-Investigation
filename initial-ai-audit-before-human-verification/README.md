@@ -54,6 +54,7 @@ python pairs.py
 python prepare.py --images
 python fields.py
 python frame_checks.py
+python orientation.py
 ```
 
 The site 645 extract uses the same fixed columns as the 705 extract in [methods](methods.md). The logs preserve the replay results. The classification CSV is generated locally by audit.py. The supplementary image checks use native FITS astrometry without the local Gaia fit used for 0d0c11. Peak-to-noise ratios are descriptive. The comparison sample and image choices are exploratory and selection effects may be substantial.
