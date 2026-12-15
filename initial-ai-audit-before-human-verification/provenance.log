@@ -1,0 +1,7 @@
+645 first minus modeled UTC midpoint seconds 0.237
+705 first minus 645 first seconds 31.363
+645 first to reflected 705 first arcsec 0.0686
+645 interval seconds 299.981
+705 interval seconds 71.712
+Horizons at first 645 UTC, ICRF deg, east/north arcsec per hour [np.float64(357.395269542), np.float64(-0.638057823), np.float64(15.011764563), np.float64(6.188036481)]
+Horizons to reflected 705 first arcsec 0.1343

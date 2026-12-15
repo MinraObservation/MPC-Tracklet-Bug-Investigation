@@ -58,3 +58,22 @@ python orientation.py
 ```
 
 The site 645 extract uses the same fixed columns as the 705 extract in [methods](methods.md). The logs preserve the replay results. The classification CSV is generated locally by audit.py. The supplementary image checks use native FITS astrometry without the local Gaia fit used for 0d0c11. Peak-to-noise ratios are descriptive. The comparison sample and image choices are exploratory and selection effects may be substantial.
+
+## Additional checks for sections 7–10
+
+After the replay above, run these commands from the same folder. New downloads include 24 SDSS images and the fourth SDSS moving object catalog. The final two commands are optional checks against live services. Compare their outputs with mpc645.json and horizons.log, allowing for new orbit solutions and service timestamps.
+
+```sh
+python timing.py
+python controls.py
+python sample.py | diff - draw.json
+python download.py
+sha256sum -c sample.sha256
+python check_sample.py
+python historical.py
+python provenance.py
+python provenance.py --fetch
+python ephemeris.py
+```
+
+The MPC fetch uses curl. The stored MPC extract contains only selected fields for site 645 on November 23, 2005. ADR4.gz is downloaded and hash checked by historical.py. Review the [investigation log](../investigation%20progress.md) for assumptions, weak detections and unresolved timestamp conventions.

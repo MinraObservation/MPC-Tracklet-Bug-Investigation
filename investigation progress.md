@@ -166,3 +166,35 @@ For a separate pixel check, require each r and i centroid within 0.3″ of the p
 The bright fit for 103f8a misses by over 1″ in both bands. Several others are faint. Do not count these as confirmed recoveries. This two-band test alone cannot establish motion. In all 24 predictions the numeric record was within 0.93 s of the modeled TAI label. UTC differences clustered near 31–32 s in 2005 and 32–33 s in 2006, including printed-sign controls. The field selection already assumed TAI, so a wider catalog test is needed. These twelve targets cannot estimate the population fraction.
 
 **Replay.** After generating classifications.csv, run python sample.py and compare with draw.json. Run python download.py then sha256sum -c sample.sha256 and python check_sample.py. The checks use the same centroid routine as section 8. Peak/noise is descriptive. The error columns are in arcseconds and the clock columns in seconds.
+
+## 10. Trace a known object through historical records
+
+**Why.** Grok's remaining alternative was an unrelated moving source in the western field. A pre-existing identification and predicted orbit provide a stronger check than another fit to those pixels. A historical comparison may also distinguish the sky measurement from a later reporting error.
+
+**Expectation.** If the association is right, a historical catalog should place a source near the western position in the same run and field. Check any numbered identification against MPC published observations and a topocentric orbit prediction. Look for disagreement as well as agreement.
+
+### Direct archive comparison
+
+[historical.py](initial-ai-audit-before-human-verification/historical.py) compares both signs of the first ITF position with the [fourth SDSS Moving Object Catalog](https://faculty.washington.edu/ivezic/sdssmoc/sdssmoc.html) without scan votes, field numbers or fitted timing corrections. Require the same numeric day, clock labels within 180 seconds and separation within 1″ in the signed RA/Dec plane. The broad time window allows clock differences. This is a coordinate cross-match, without orbit fitting or enforcing unique IDs across different pairs.
+
+| Outcome | Pairs |
+|---|---:|
+| Reflected only | 23,761 |
+| Printed only | 378 |
+| Multiple hits | 0 |
+| Neither on a covered date | 107,847 |
+| No ADR4 records that date | 94,117 |
+
+Moving every query 30″ north yielded zero matches. [Output](initial-ai-audit-before-human-verification/historical.log) shows strong selection by date and sky coverage. The matching subset cannot estimate overall prevalence. ADR4 shares SDSS data with these images.
+
+### The 0d0c11 identification
+
+ADR4 record sec1ac lists run 5895, column 2, field 409, row 926.980 and column 1896.790. It identifies (140116) 2001 SX137 at RA 357.395279°, Dec −0.638042°, with along-scan velocity +0.0978°/day. Compare the earlier r fit at row 926.53, column 1896.23. Pixel origin conventions may differ.
+
+The [MPC Observations API](https://docs.minorplanetcenter.net/mpc-ops-docs/apis/get-obs/) returned [two site 645 observations](initial-ai-audit-before-human-verification/mpc645.json) under tracklet 0000016-6v, reference MPS 389981. The first position equals the ADR4 coordinates to the quoted precision. Its UTC time 05:12:41.501 differs from the modeled r midpoint by +0.237 s. The first reflected ITF position is 0.069″ away. The site 645 pair spans 299.981 s versus 71.712 s for 705. Do not pair their second rows as simultaneous detections.
+
+[JPL Horizons](initial-ai-audit-before-human-verification/horizons.log), solution 45, at Apache Point (705) gives an interpolated ICRF position 0.134″ from the first reflected ITF point at that site 645 epoch and eastward motion +15.012″/hour. [Calculation](initial-ai-audit-before-human-verification/provenance.log) uses linear interpolation between adjacent one-minute predictions. The orbit may incorporate related observations. Neither the two catalogs nor the orbit should be treated as independent experiments.
+
+**Timing caveat.** The site 705 label is 31.363 s later than the first 645 UTC observation. ADR4's numeric MJD is a further 32.832 s later than the 705 label despite documentation labeling it TAI. Among one-step matches the median ADR4 minus ITF offset is 32.832 s for both signs. A simple UTC/TAI conversion does not reconcile all three. The timing discrepancy and the RA sign may have different origins. Do not apply a blanket time correction.
+
+**Boundary of the evidence.** A known asteroid at the western position, with compatible timing and motion, strongly supports the association. The [ITF description](https://www.minorplanetcenter.net/iau/ITF/ReadMe.txt) allows repeated observations. A designation query for 0d0c11 failed to resolve the ID. The [submission status endpoint](https://docs.minorplanetcenter.net/mpc-ops-docs/apis/submission-status/) requires a submission ID. The public 645 entry is a separate record. Neither it nor ADR4 establishes what was transmitted for 705. The original signed submission, timestamp convention and ingestion/export history remain needed to locate the first divergence. No external submission or contact was made.
