@@ -62,3 +62,19 @@ For offline replay in the audit folder install requirements.txt, run `gzip -dc r
 The printed location was scanned about 21 minutes later in field 444. Its weak fits are inconclusive because extrapolation magnifies rounding error. [Numerical results including i](initial-ai-audit-before-human-verification/pixels.log) accompany the r/g comparison below. Field numbers refer to archive filenames. FITS FRAME counters differ across filters.
 
 ![Field 409 and later comparison field 444](initial-ai-audit-before-human-verification/fields.png)
+
+## 4. Look for the same pattern beyond the selected IDs
+
+**Why.** If a general angle parser or observatory convention explains the result, other western positions could show the same fold. I looked for western positions that still match as printed and for exceptions outside the selection.
+
+**Finding.** [Comparison rows](initial-ai-audit-before-human-verification/comparison.csv) group two or more observations by site, date and ID. For the equatorial sample the tolerance is 0.5° and any time-compatible run can match. Off the equator the screen uses DR17 scan coordinates with 1.3° cross-scan and 2.5° along-scan tolerances. The screens have different sensitivities.
+
+| Sample | Printed only (west subset) | Reflected only | Both | Neither |
+|---|---:|---:|---:|---:|
+| 645, Stripe 82 region, 1998–2004 | 4,546 (2,058) | 1 | 45 | 111 |
+| 705, same region, 2007 | 16 (5) | 0 | 0 | 0 |
+| 645 and 705, off equator, 2005–06 | 25 (6) | 0 | 0 | 6 |
+
+Western coordinates survive in the same file. The 2007 and off-equator controls are small. A site code alone cannot identify a reduction pipeline. At 705 in the same region in 2006, two IDs outside the six-character selection also favor reflection by timing, /V4197 and q05J76T. The older exception 2016-21 needs a frame check.
+
+The adjusted reflection labels occur in both years, 74,721 of 111,448 in 2005 and 84,150 of 114,655 in 2006. [scope.log](initial-ai-audit-before-human-verification/scope.log) includes the other years and outcomes. To replay, run python prepare.py, python audit.py and python scope.py in order.
