@@ -146,3 +146,23 @@ The eastern field misses by over 20 minutes under either convention. For the sam
 **Finding.** The candidate's weakest peak/noise was 17.54, maximum position error 0.071″ and displacement error 0.114″. It passed all six screens. [Full counts](initial-ai-audit-before-human-verification/controls.log) show 251 controls bright enough at threshold 6, three also within 0.5″ in all frames and zero passing the displacement cut. At 0.3″ all three thresholds returned zero controls. At threshold 4 and 0.5″, three passed everything.
 
 For zero successes the one-sided 95% binomial upper bound on the passing fraction of the sampled area is 0.0030%. This is conditional on the fixed images, path and cuts. It is **not** the probability that the ID is wrong. The example was already known, thresholds were exploratory, and catalog candidates are not uniform random pixels. A wrong association is harder to explain by a generic background coincidence but systematic selection remains possible.
+
+## 9. Repeat on a fixed sample beyond 0d0c11
+
+**Why.** A striking example chosen in advance may be atypical. If the timing relation generalizes, timestamp-selected frames should contain the indicated side of the sky, and bright sources should lie close to both positions.
+
+**Selection.** Before examining new pixels I generated [draw.json](initial-ai-audit-before-human-verification/draw.json) using [sample.py](initial-ai-audit-before-human-verification/sample.py). Take the first three IDs by seeded SHA-256 order per run and scan sign. The reflected/printed pools were 124/106 for 5895 and 589/308 for 6425. Restrict to camera columns 2 and 4, pairs about 71.7 s apart, away from the reference fields and field edges. Use the first timestamp, a TAI midpoint hypothesis and one known r readout per run to predict field number. Do not use the RA magnitude to choose the field. All 24 requested frames were obtained. No replacements. This is a stratified holdout from image fitting only. Run selection, scan labels and clock model use prior information.
+
+**Findings.** [Results](initial-ai-audit-before-human-verification/sample.log) list both hypotheses for both frames. In all 12 pairs the predicted side landed inside both images, and the opposite side fell outside. These are footprint matches. They reuse SDSS WCS and correlate with the timing screen.
+
+For a separate pixel check, require each r and i centroid within 0.3″ of the predicted position and vary the minimum peak/noise in both images. These descriptive cuts are exploratory.
+
+| Floor | Reflected out of 6 | Printed out of 6 |
+|---|---:|---:|
+| 4 | 4 | 2 |
+| 6 | 2 | 1 |
+| 8 | 1 | 0 |
+
+The bright fit for 103f8a misses by over 1″ in both bands. Several others are faint. Do not count these as confirmed recoveries. This two-band test alone cannot establish motion. In all 24 predictions the numeric record was within 0.93 s of the modeled TAI label. UTC differences clustered near 31–32 s in 2005 and 32–33 s in 2006, including printed-sign controls. The field selection already assumed TAI, so a wider catalog test is needed. These twelve targets cannot estimate the population fraction.
+
+**Replay.** After generating classifications.csv, run python sample.py and compare with draw.json. Run python download.py then sha256sum -c sample.sha256 and python check_sample.py. The checks use the same centroid routine as section 8. Peak/noise is descriptive. The error columns are in arcseconds and the clock columns in seconds.
