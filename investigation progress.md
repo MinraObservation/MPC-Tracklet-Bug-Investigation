@@ -44,3 +44,21 @@ All 211,379 unique matches fit at least one sign within 0.25°. Shifting predict
 ![Run 5895 with exploratory timing adjustment](initial-ai-audit-before-human-verification/scan.png)
 
 For offline replay in the audit folder install requirements.txt, run `gzip -dc rows.gz > rows` and `python audit.py`. See [methods](initial-ai-audit-before-human-verification/methods.md) for input provenance and parameters.
+
+## 3. Check orientation and motion against Gaia stars
+
+**Why.** Scan timing alone cannot show that a moving source occupies the predicted pixels. The two rows for 0d0c11 give 00h10m25.13s then 00h10m25.11s, or −0.300 arcsec in RA over 71.712 s. Reflection predicts +0.300 arcsec. A stationary source should stay near zero displacement.
+
+**Test.** I repeated the r and g fits and added i to test nearly the same interval as the two records. For run 5895, camera column 2, field 409, I used SDSS header coordinates to locate Gaia DR3 stars, fitted an affine correction on 25 stars per band and checked 25 others per band. Increasing image row points east here. The initial fits below start at the same sky position in all bands, before extrapolating motion.
+
+| Band | Approx. elapsed s | Median check error ″ | East offset ″ | North offset ″ |
+|---|---:|---:|---:|---:|
+| r | 0 | 0.020 | −0.035 | −0.115 |
+| i | 71.73 | 0.016 | +0.263 | −0.038 |
+| g | 286.92 | 0.039 | +1.165 | +0.423 |
+
+**Finding.** Relative to r, the source moved +0.298″ east by i and +1.200″ by g. Both favor the reflected sign. The north shifts of +0.077″ and +0.538″ agree less closely with the rounded +0.100″ and extrapolated +0.400″. The reference-star errors measure registration, not the uncertainty of the moving source. The r/i association is inferred from timing. This selected example is neither a blind plate solve nor a population estimate.
+
+The printed location was scanned about 21 minutes later in field 444. Its weak fits are inconclusive because extrapolation magnifies rounding error. [Numerical results including i](initial-ai-audit-before-human-verification/pixels.log) accompany the r/g comparison below. Field numbers refer to archive filenames. FITS FRAME counters differ across filters.
+
+![Field 409 and later comparison field 444](initial-ai-audit-before-human-verification/fields.png)

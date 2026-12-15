@@ -1,10 +1,10 @@
 ## Reproduction
 
-The bundled rows are the complete code 705 extract, in file order. To rebuild from the same revision of https://www.minorplanetcenter.net/iau/ITF/itf.txt.gz (Last-Modified 2026-12-15 15:27:18 UTC, 8,928,197 lines, gzip SHA256 846488cd0f39f21b17b9c1746824bd6afd3a1ab3189547092bf435cfb211f0f2), use
+Run python prepare.py --images then python fields.py with Python 3.12. Image downloads require access to the SDSS archive. The bundled rows are the complete code 705 extract, in file order. To rebuild from the same revision of https://www.minorplanetcenter.net/iau/ITF/itf.txt.gz (Last-Modified 2026-12-15 15:27:18 UTC, 8,928,197 lines, gzip SHA256 846488cd0f39f21b17b9c1746824bd6afd3a1ab3189547092bf435cfb211f0f2), use
 
     gzip -dc itf.gz | LC_ALL=C awk 'substr($0,78,3)=="705"{print}' > rows
 
-The live URL changes. SDSS DR7 run list f6 came from https://www.sdss2.org/dr7/coverage/sndr7.php. Credit to SDSS and the Minor Planet Center.
+The live URL changes. Check the bundled inputs using sha256sum -c checksums.txt. SDSS DR7 run list f6 came from https://www.sdss2.org/dr7/coverage/sndr7.php. Images are SDSS corrected fpC data from https://das.sdss.org/imaging/5895/40/corr/2/fpC-005895-r2-0409.fit.gz with r, i, g for field 0409 and r, g for 0444 (prefix p locally for 0444). f5 and pg are Gaia DR3 via VizieR, with query URLs in their headers. Credit to SDSS, Gaia/DPAC, CDS and the Minor Planet Center.
 
 ## How to read the results
 
@@ -16,3 +16,8 @@ The first neighbor test uses opposite even/odd hex IDs within each night to pred
 
 The adjusted test uses 8 nearby opposite-parity IDs within 800 s. Require 6 or more to align within 0.045 degrees of their median scan offset for one sign and at most 2 for the other. In classifications.csv, -1 indicates reflected, +1 as printed and 0 means ambiguous or unavailable. At 0.05 degrees use the scan vote first, then the neighbor vote. 158,871 reflected, 64,355 as printed, 2,877 unresolved. These methods share timing assumptions. The adjusted 0.025 degree test has one conflicting vote. See audit.log for sensitivity. Do not use this table as a correction file.
 
+## Independent star check
+
+fields.py uses the FITS sky transform to find Gaia DR3 stars with 14 < G < 19 and proper motions propagated approximately 10.1 years backward. A local affine fit on one half of usable stars is checked on the other half. This is a registration check seeded by SDSS, not a blind plate solve. A Gaussian plus constant background fit in 13 by 13 pixels estimates source centers. Output gives predicted x,y, then fitted x,y, peak divided by local robust noise, Gaussian width in pixels, then east and north offsets in arcseconds. Peak/noise is descriptive, not a formal detection significance. Secondary IDs are exploratory. Only 0d0c11 is used in the motion comparison.
+
+Field 409 has 25 training and 25 check stars in each of r and g. Held-out median errors are 0.020 and 0.039 arcsec. Relative to the reflected first coordinate the east offsets are -0.035 and +1.165 arcsec, about +1.20 arcsec over 287 s. Field 444 is the later scan of the other side. Gold circles mark each starting hypothesis, blue circles extrapolate the two rounded MPC points with corresponding RA signs. The later control has no comparably clear source at the predicted positions. Extrapolation magnifies quantization and measurement error, so that null alone is weak evidence. Times on images are first-row TAI. These images are not simultaneous. The plotted data are transposed to show east right and north up and independently scaled by local noise.
