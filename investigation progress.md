@@ -136,3 +136,13 @@ On 2 October 2006, [Sar0425 and 1026c0](initial-ai-audit-before-human-verificati
 | 1026c0, 338 i | +32.357 | −0.643 |
 
 The eastern field misses by over 20 minutes under either convention. For the same candidate source in 338, Sar0425 tracks UTC and 1026c0 tracks the numeric TAI label much more closely. TAI leads UTC by 32 s in November 2005 and 33 s in October 2006. Some residuals exceed half a timestamp step. A clock-label issue is plausible, with truncation or other timing conventions still open. This check shares the frames and fitted rows with earlier sections. It does not establish identity or the origin of the discrepancy.
+
+## 8. Measure chance alignments in the same frames
+
+**Why.** Grok suggested that the western moving source could be unrelated. How often does a random starting point in these particular images pass a comparable test?
+
+**Expectation and design.** A stationary source can be bright in all three images but should miss the predicted +1.2″ east displacement. [controls.py](initial-ai-audit-before-human-verification/controls.py) draws 100,000 independent uniform starting points inside the r frame, excluding a 20-pixel radius around 0d0c11 and a border. It projects the same fixed +0.3″ east and +0.1″ north step at 0, 1 and 4 intervals into r/i/g using header WCS. Both candidate and controls use positive-flux centroids in a 7×7 box with a surrounding sky rim. Require a peak/noise floor in each image, each centroid within tolerance of its prediction and r-to-g displacement error within the same tolerance. This is a shape and brightness screen, without calibrated magnitudes.
+
+**Finding.** The candidate's weakest peak/noise was 17.54, maximum position error 0.071″ and displacement error 0.114″. It passed all six screens. [Full counts](initial-ai-audit-before-human-verification/controls.log) show 251 controls bright enough at threshold 6, three also within 0.5″ in all frames and zero passing the displacement cut. At 0.3″ all three thresholds returned zero controls. At threshold 4 and 0.5″, three passed everything.
+
+For zero successes the one-sided 95% binomial upper bound on the passing fraction of the sampled area is 0.0030%. This is conditional on the fixed images, path and cuts. It is **not** the probability that the ID is wrong. The example was already known, thresholds were exploratory, and catalog candidates are not uniform random pixels. A wrong association is harder to explain by a generic background coincidence but systematic selection remains possible.
