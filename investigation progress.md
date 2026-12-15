@@ -78,3 +78,17 @@ The printed location was scanned about 21 minutes later in field 444. Its weak f
 Western coordinates survive in the same file. The 2007 and off-equator controls are small. A site code alone cannot identify a reduction pipeline. At 705 in the same region in 2006, two IDs outside the six-character selection also favor reflection by timing, /V4197 and q05J76T. The older exception 2016-21 needs a frame check.
 
 The adjusted reflection labels occur in both years, 74,721 of 111,448 in 2005 and 84,150 of 114,655 in 2006. [scope.log](initial-ai-audit-before-human-verification/scope.log) includes the other years and outcomes. To replay, run python prepare.py, python audit.py and python scope.py in order.
+
+## 5. Examine exceptions and possible repeat measurements
+
+**Why.** An older false positive could reveal the limits of the timing screen. Two measurements of one source under different IDs could help locate where signs diverged.
+
+**Expectation.** A real match should persist in another exposure. Near the seam a broad timing tolerance can admit the wrong field, so a weak fit alone is insufficient.
+
+**Findings.** For 2016-21 (observed in 2002), run 3384 field 371 has a stronger r fit at the printed position than field 367 at the reflected position (peak/noise 4.37 versus 1.88). Both other bands are weak. Leave unresolved.
+
+On 2 October 2006, [Sar0425 and 1026c0](initial-ai-audit-before-human-verification/pairs.log) differ by 24.9015° in first RA. Reflecting 1026c0 brings the first two positional separations to 0.500″ and 0.602″. The time differences are 31.968 and 32.832 seconds. The search logged the nearest match per comparison ID and sign within 120 s and 3″, yielding one reflected result and zero printed. The thresholds were chosen after noticing this case.
+
+[Run 6425 field 338](initial-ai-audit-before-human-verification/frame_checks.log) places a source within 0.15″ of the reflected coordinates in r and i. These checks use header astrometry. The timestamps and original submission history need human review before calling this a duplicate.
+
+**Replay.** In a separate directory I expanded the two compressed extracts, verified cached inputs including 14 images, and regenerated five logs, two CSVs and two plots byte for byte. This tests the cached data path. Fresh archive downloads remain untested. [Replay instructions](initial-ai-audit-before-human-verification/README.md#replay).
