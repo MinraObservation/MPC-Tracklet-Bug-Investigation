@@ -114,3 +114,25 @@ On 2 October 2006, [Sar0425 and 1026c0](initial-ai-audit-before-human-verificati
 **Interpretation.** The observed star pattern places field 409 west of zero, while the first ITF row for 0d0c11 places it east. Normal wrapping of −2.604708° gives 357.395292°, whereas +2.604708° is a different direction. A display reversal or a sign error in our header conversion cannot account for the star-pattern result. Association of the moving source with the ID still depends on timing and position.
 
 **Open questions.** Compare original submitted rows with archived ingestion and export records to locate the earliest sign change. Independently sample more images on both sides. This audit did not reproduce the parent’s full detector-transform, catalog or orbital-linkage analyses. It does not establish the exact affected count or assign responsibility.
+
+## 7. Test the field assignment against detector clocks
+
+**Review trail.** Grok's adversarial review accepted that Gaia identifies the western field but asked whether the ID belongs to a different exposure. It also raised chance coincidence, target selection, timing conventions and shared data sources. These are hypotheses for sections 7–10. The review did not independently verify the time mapping. Its roughly 25° example pertains to Sar0425, while the two RA hypotheses for 0d0c11 differ by 5.2094°.
+
+**Expectation.** If field 444 belongs to the record, its detector clock should agree about as well as 409 or better. Test actual header timestamps without using the run start or scan vote.
+
+**Method.** [timing.py](initial-ai-audit-before-human-verification/timing.py) uses the first-row TAI readout, zero-based fitted row × C_OBS in microseconds and subtracts half EXPTIME to estimate the integration midpoint. This assumes uniform integration ending at readout. Convert with Astropy to UTC and compare both clock labels to the decimal day. For field 444 use the predicted row, since we have no secure detection. Five decimal places in days give 0.864 s steps. Millisecond output is computational precision only.
+
+**Finding.** [Clock residuals](initial-ai-audit-before-human-verification/timing.log) are record minus modeled midpoint in seconds.
+
+| ID and frame | UTC residual | TAI label residual |
+|---|---:|---:|
+| 0d0c11, 409 r | +31.600 | −0.400 |
+| 0d0c11, 409 i | +31.561 | −0.439 |
+| 0d0c11, 444 r | −1214.948 | −1246.948 |
+| Sar0425, 338 r | +0.376 | −32.624 |
+| Sar0425, 338 i | −0.475 | −33.475 |
+| 1026c0, 338 r | +32.344 | −0.656 |
+| 1026c0, 338 i | +32.357 | −0.643 |
+
+The eastern field misses by over 20 minutes under either convention. For the same candidate source in 338, Sar0425 tracks UTC and 1026c0 tracks the numeric TAI label much more closely. TAI leads UTC by 32 s in November 2005 and 33 s in October 2006. Some residuals exceed half a timestamp step. A clock-label issue is plausible, with truncation or other timing conventions still open. This check shares the frames and fitted rows with earlier sections. It does not establish identity or the origin of the discrepancy.
