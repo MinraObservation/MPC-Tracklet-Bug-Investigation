@@ -1,0 +1,8 @@
+/rows
+/645rows
+/classifications.csv
+/*.part
+/*.fit.gz
+/test*.gz
+/pair*.gz
+__pycache__/
